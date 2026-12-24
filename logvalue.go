@@ -6,6 +6,21 @@ import (
 	"gitlab.com/phpboyscout/go/errors"
 )
 
+// loggable is err as slog should be handed it. An outermost error from another
+// package has no LogValue, so what it wraps would be lost; it stays a plain
+// error if there is nothing to show but its message.
+func loggable(err error) any {
+	if _, ok := err.(slog.LogValuer); ok { //nolint:errorlint // slog asks only the outermost value
+		return err
+	}
+
+	if v := logValue(err); len(v.Group()) > 1 {
+		return v
+	}
+
+	return err
+}
+
 // logValue renders an error as the same structured group go/errors produces, so
 // that this module's own wrappers stay transparent at the log boundary.
 //

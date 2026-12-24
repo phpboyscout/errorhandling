@@ -78,8 +78,9 @@ at package initialisation, so every report of that sentinel points at `runtime.d
 rather than anywhere the error was returned.
 
 Plain stdlib errors still work everywhere, and the handler reports an `fmt.Errorf` error
-without complaint. It arrives as a bare string rather than a group, with no kind and no
-stack, which is the reason to prefer `errors.Newf`.
+without complaint. It has no kind and no stack of its own, which is the reason to prefer
+`errors.Newf`. If what it wraps has a kind, a hint, a detail or an attribute, it arrives as a
+[group](../reference/log-fields.md#err) that shows them. Otherwise it arrives as a bare string.
 
 ## Related
 

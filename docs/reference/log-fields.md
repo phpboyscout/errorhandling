@@ -23,9 +23,10 @@ produces exactly one record.
 
 ## err
 
-The error itself, handed to `slog` rather than taken apart. Anything implementing
-`slog.LogValuer` (which every `gitlab.com/phpboyscout/go/errors` value does) arrives as
-a **group**:
+The error itself. It arrives as a **group** if it carries a kind, a hint, a detail or an
+attribute at any depth, even below an `fmt.Errorf` or a standard library `errors.Join`.
+The exception is an outermost error from another package that has its own `LogValue`:
+it is logged as that method says. A group looks like this:
 
 ```
 err.msg    = "could not resolve"          the wrapped message
@@ -48,8 +49,8 @@ Two things worth knowing:
 - **Hints and details both appear at every level**, debug or not. Details are not
   debug-gated, so if something must not reach an ordinary user, do not attach it.
 - **A plain error is not a group.** An `errors.New` from the standard library, or an
-  `fmt.Errorf`, has no `LogValue`, so the field is just `err="plain stdlib"` with no
-  kind, no hint and no stack.
+  `fmt.Errorf` that wraps nothing more than that, has only a message, so the field is just
+  `err="plain stdlib"`.
 
 ## prefix
 

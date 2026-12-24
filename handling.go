@@ -218,7 +218,7 @@ func (h *StandardErrorHandler) report(
 		message = outcome.Message
 	}
 
-	attrs := []any{KeyError, err}
+	attrs := []any{KeyError, loggable(err)}
 
 	if cfg.prefix != "" {
 		attrs = append(attrs, KeyPrefix, cfg.prefix)
