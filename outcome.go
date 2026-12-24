@@ -2,6 +2,7 @@ package errorhandling
 
 import (
 	"log/slog"
+	"slices"
 
 	"gitlab.com/phpboyscout/go/errors"
 )
@@ -94,11 +95,38 @@ func WithOutcome(err error, o Outcome) error {
 //
 // Outermost wins: a caller wrapping someone else's error to change how it ends
 // is making the more recent, more specific statement.
+//
+// An outcome with Code 0 does not count when it is joined to an error that has
+// no outcome, because that error is a failure and the run did not succeed.
 func OutcomeOf(err error) (Outcome, bool) {
 	var found *outcomeError
-	if errors.As(err, &found) {
-		return found.outcome, true
+	if !errors.As(err, &found) {
+		return Outcome{}, false
 	}
 
-	return Outcome{}, false
+	if found.outcome.Code == 0 && joinedToFailure(err) {
+		return Outcome{}, false
+	}
+
+	return found.outcome, true
+}
+
+// joinedToFailure reports whether a join in err's tree, above any outcome, has
+// a member with no outcome.
+func joinedToFailure(err error) bool {
+	//nolint:errorlint // this layer's own shape
+	switch u := err.(type) {
+	case *outcomeError:
+		return false
+	case interface{ Unwrap() error }:
+		return joinedToFailure(u.Unwrap())
+	case interface{ Unwrap() []error }:
+		return slices.ContainsFunc(u.Unwrap(), func(member error) bool {
+			var found *outcomeError
+
+			return member != nil && (!errors.As(member, &found) || joinedToFailure(member))
+		})
+	}
+
+	return false
 }

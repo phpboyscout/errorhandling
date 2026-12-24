@@ -23,6 +23,11 @@ The second row is the one that surprises people. An outcome is the more specific
 statement about how the error ends, so it beats an attached code:
 `Fatal(ctx, WithExitCode(ErrRunSubCommand, 64))` returns `2`, not `64`.
 
+An outcome with code `0` is ignored when it is joined to an error that has no outcome, so
+`errors.Join(ErrUpdateComplete, closeErr)` ends as the failure it is: at error level, with
+any code attached by `WithExitCode`, even `0`, or `1` if there is none. Between two joined
+outcomes, the first wins.
+
 [`Error`](api.md#error) and [`Warn`](api.md#warn) return nothing at all, because they are not
 terminal, so there is no code to resolve.
 

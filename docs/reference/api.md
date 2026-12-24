@@ -231,6 +231,9 @@ Returns the **outermost** outcome in `err`'s tree, so a caller wrapping someone 
 error to change how it ends wins over the original. Reports `false` for an error with no
 outcome, which leaves the level and code to the caller.
 
+It also reports `false` for an outcome with `Code: 0` that is joined to an error with no
+outcome. That error is a failure, so the run ends as one.
+
 ### OutcomeKind
 
 ```go
