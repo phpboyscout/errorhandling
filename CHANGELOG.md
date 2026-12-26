@@ -1,5 +1,21 @@
 # Changelog
 
+## [v0.5.4](https://gitlab.com/phpboyscout/go/errorhandling/-/releases/v0.5.4)
+
+[Compare to previous version](https://gitlab.com/phpboyscout/go/errorhandling/-/compare/v0.5.3...v0.5.4)
+
+### Notes
+
+- the err field of a report is now a group for an fmt.Errorf, a standard library errors.Join or any other error that wraps a kind, hint, detail or attribute, unless that error has its own LogValue. It was a plain string, so a log query that matches on err for those should read err.msg.
+
+- an Outcome with Code 0 is now ignored when it is joined, by errors.Join or a second %w, to an error that has no outcome. Fatal then returns that error's exit code, or 1, and logs at error level, where it returned 0. A code attached with WithExitCode, even 0, still wins. OutcomeOf reports false for an ignored one. Other outcomes are unchanged.
+
+### Bug Fixes
+
+- **deps**: update module gitlab.com/phpboyscout/go/errors to v0.4.2 ([4112eb5](https://gitlab.com/phpboyscout/go/errorhandling/-/commit/4112eb58d2d9817b6928759e67de99c50f3a2ff0))
+- log what an error wraps when its outermost layer is foreign ([7ddec4d](https://gitlab.com/phpboyscout/go/errorhandling/-/commit/7ddec4d9e6b1f91251bff549ea4ab40c23acbb81))
+- end a run as failed when a success outcome is joined to a failure ([a060f3c](https://gitlab.com/phpboyscout/go/errorhandling/-/commit/a060f3cf671a7856ded6103845741b7327a68e6d))
+
 ## [v0.5.3](https://gitlab.com/phpboyscout/go/errorhandling/-/releases/v0.5.3)
 
 [Compare to previous version](https://gitlab.com/phpboyscout/go/errorhandling/-/compare/v0.5.2...v0.5.3)
